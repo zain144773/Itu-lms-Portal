@@ -51,4 +51,15 @@ $("logoutBtn").onclick = () => {
 
 onAuthStateChanged(auth, (user) => {
   if (!registering) showUser(user);
-});
+});import { sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+$("resetBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) return ($("message").textContent = "Pehle email likhein");
+  try {
+    await sendPasswordResetEmail(auth, email);
+    $("message").textContent = "Agar account hai to reset email aa jayegi. Spam bhi check karein.";
+  } catch (error) {
+    $("message").textContent = error.message;
+  }
+};
