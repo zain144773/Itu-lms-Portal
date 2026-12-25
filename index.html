@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ITU LMS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>ITU LMS</h1>
+
+    <div id="forms">
+      <h2>Login / Register</h2>
+      <input id="name" placeholder="Name (sirf register ke liye)">
+      <input id="email" type="email" placeholder="Email">
+      <input id="password" type="password" placeholder="Password (kam az kam 6)">
+      <button id="loginBtn">Login</button>
+      <button id="registerBtn">Register</button>
+    </div>
+
+    <div id="userBox" hidden>
+      <p id="welcome"></p>
+      <button id="logoutBtn">Logout</button>
+    </div>
+
+    <p id="message"></p>
+  </main>
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>
