@@ -1,11 +1,12 @@
 import { auth, db } from "./firebase-config.js";
 import {
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signOut, onAuthStateChanged
+  signOut, onAuthStateChanged, sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 import { doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
+const show = (text) => ($("message").textContent = text);
 let registering = false;
 
 async function showUser(user) {
@@ -22,15 +23,15 @@ async function showUser(user) {
 $("registerBtn").onclick = async () => {
   const name = $("name").value.trim();
   const email = $("email").value.trim();
-  if (!name) return ($("message").textContent = "Name likhein");
+  if (!name) return show("Please enter your name");
   registering = true;
   try {
     const result = await createUserWithEmailAndPassword(auth, email, $("password").value);
     await setDoc(doc(db, "users", result.user.uid), { name, email, role: "student" });
     await showUser(result.user);
-    $("message").textContent = "Account ban gaya";
+    show("Account created");
   } catch (error) {
-    $("message").textContent = error.message;
+    show(error.message);
   }
   registering = false;
 };
@@ -38,28 +39,28 @@ $("registerBtn").onclick = async () => {
 $("loginBtn").onclick = async () => {
   try {
     await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
-    $("message").textContent = "";
+    show("");
   } catch (error) {
-    $("message").textContent = error.message;
+    show(error.message);
   }
 };
 
 $("logoutBtn").onclick = () => {
-  $("message").textContent = "";
+  show("");
   signOut(auth);
+};
+
+$("resetBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) return show("Please enter your email first");
+  try {
+    await sendPasswordResetEmail(auth, email);
+    show("If an account exists, a reset email will be sent. Check your spam folder too.");
+  } catch (error) {
+    show(error.message);
+  }
 };
 
 onAuthStateChanged(auth, (user) => {
   if (!registering) showUser(user);
-});import { sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
-
-$("resetBtn").onclick = async () => {
-  const email = $("email").value.trim();
-  if (!email) return ($("message").textContent = "Pehle email likhein");
-  try {
-    await sendPasswordResetEmail(auth, email);
-    $("message").textContent = "Agar account hai to reset email aa jayegi. Spam bhi check karein.";
-  } catch (error) {
-    $("message").textContent = error.message;
-  }
-};
+});
